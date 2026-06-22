@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Tracker — Cleared DevOps Portfolio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230e0e10'/><rect x='6.5' y='18' width='4' height='7' rx='1' fill='%23f5f5f6'/><rect x='14' y='13' width='4' height='12' rx='1' fill='%23f5f5f6'/><rect x='21.5' y='8' width='4' height='17' rx='1' fill='%23f5f5f6'/></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
+:root{
+  --bg:#070708; --panel:#0e0e10; --panel2:#131316; --input:#0a0a0c;
+  --line:#1f2023; --line2:#2c2d31; --dash:#26272b;
+  --t1:#f5f5f6; --t2:#a1a1aa; --t3:#6b6b73; --t4:#46464d;
+  --emerald:#6ee7b7; --amber:#fbbf24; --violet:#c4b5fd; --sky:#7dd3fc; --red:#f87171; --zinc:#8b8b94;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t2);font-family:'Geist',system-ui,sans-serif;font-size:15.5px;min-height:100vh;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px;}
+::selection{background:#ffffff22;}
+.mono{font-family:'Geist Mono',monospace;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+/* ── Top bar ── */
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:26px;padding:0 30px;height:62px;border-bottom:1px solid var(--line);background:#070708e6;backdrop-filter:blur(12px);}
+.brand{display:flex;align-items:center;gap:11px;}
+.brand-glyph{width:26px;height:26px;border:1px solid var(--line2);border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--t1);font-size:13px;font-family:'Geist Mono',monospace;}
+.brand-name{font-size:15px;font-weight:600;color:var(--t1);letter-spacing:.01em;}
+.brand-sub{font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--t4);letter-spacing:.08em;margin-left:2px;}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px;}
+.hchip{font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--t1);border:1px solid var(--line2);background:var(--panel);padding:6px 14px;border-radius:999px;letter-spacing:.02em;white-space:nowrap;}
+
+/* ── Frame & layout ── */
+.frame{max-width:1500px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:calc(100vh - 63px);animation:fadeUp .5s ease both;}
+.panel{padding:26px 32px;display:flex;flex-direction:column;gap:18px;}
+.eyebrow{font-family:'Geist Mono',monospace;font-size:11.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);}
+.eyebrow .bk{color:var(--t4);}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:980px){.pgrid{grid-template-columns:1fr;}.grid4{grid-template-columns:1fr 1fr;}}
+#projGrid{display:flex;flex-direction:column;gap:30px;}
+.sec{display:flex;flex-direction:column;gap:16px;}
+.sec-head{display:flex;align-items:baseline;gap:12px;padding-bottom:6px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.sec-title{font-family:'Geist Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--t1);}
+.sec-sub{font-size:12.5px;color:var(--t4);}
+.sec-count{margin-left:auto;font-family:'Geist Mono',monospace;font-size:11px;color:var(--t4);white-space:nowrap;}
+
+/* ── Cards / stats ── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px 24px;transition:border-color .2s;}
+.card:hover{border-color:var(--line2);}
+.card-lbl{font-family:'Geist Mono',monospace;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--t3);margin-bottom:14px;}
+.stat-val{font-family:'Geist Mono',monospace;font-weight:600;font-size:34px;color:var(--t1);line-height:1.1;letter-spacing:-.02em;}
+.stat-sub{font-size:13px;color:var(--t3);margin-top:8px;line-height:1.55;}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:9px;cursor:pointer;font-family:'Geist',sans-serif;font-weight:500;transition:all .15s;border:1px solid transparent;}
+.btn-primary{background:var(--t1);color:#0a0a0b;padding:10px 22px;font-size:14.5px;}
+.btn-primary:hover{background:#d6d6da;}
+.btn-ghost{background:transparent;border-color:var(--line2);color:var(--t2);padding:9px 18px;font-size:14px;}
+.btn-ghost:hover{border-color:#4a4a52;color:var(--t1);}
+.btn-sm{padding:6px 13px;font-size:12px;border-radius:8px;background:transparent;border:1px solid var(--line2);color:var(--t3);cursor:pointer;font-family:'Geist',sans-serif;font-weight:500;transition:all .15s;white-space:nowrap;}
+.btn-sm:hover{border-color:#4a4a52;color:var(--t1);}
+.btn-sm.danger:hover{border-color:#f8717155;color:var(--red);}
+
+/* ── Toolbar ── */
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.tool-count{margin-left:auto;font-family:'Geist Mono',monospace;font-size:12px;color:var(--t4);}
+
+/* ── Project card ── */
+.proj{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:15px;transition:border-color .2s;}
+.proj:hover{border-color:var(--line2);}
+.proj-head{display:flex;align-items:flex-start;gap:14px;}
+.proj-titlewrap{flex:1;min-width:0;}
+.proj-title{font-size:17px;font-weight:600;color:var(--t1);letter-spacing:-.01em;line-height:1.3;}
+.proj-tag{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--t3);margin-top:6px;}
+.proj-tag .star{color:#0a0a0b;background:var(--t1);border-radius:5px;padding:2px 7px;font-weight:600;font-size:9.5px;letter-spacing:.12em;margin-right:8px;}
+.proj-summary{font-size:13.5px;color:var(--t3);line-height:1.65;}
+.status-pill{flex-shrink:0;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.1em;padding:5px 12px;border-radius:999px;border:1px solid;white-space:nowrap;}
+.st-todo{color:var(--sky);border-color:#7dd3fc33;background:#7dd3fc0d;}
+.st-prog{color:var(--amber);border-color:#fbbf2433;background:#fbbf240d;}
+.st-done{color:var(--emerald);border-color:#6ee7b733;background:#6ee7b70d;}
+
+/* ── Progress ── */
+.prog-row{display:flex;align-items:center;gap:12px;}
+.pbar{flex:1;height:8px;background:#ffffff08;border-radius:5px;overflow:hidden;}
+.pfill{height:100%;border-radius:5px;background:linear-gradient(90deg,#f5f5f6,#f5f5f64d);transition:width .5s cubic-bezier(.2,.8,.2,1);}
+.pfill.done{background:linear-gradient(90deg,var(--emerald),#6ee7b755);}
+.pcount{font-family:'Geist Mono',monospace;font-size:12px;color:var(--t2);width:64px;text-align:right;flex-shrink:0;}
+
+/* ── Steps ── */
+.steps{display:flex;flex-direction:column;gap:2px;border-top:1px dashed var(--dash);padding-top:13px;}
+.step{display:flex;align-items:center;gap:11px;padding:6px 6px;border-radius:8px;transition:background .15s;}
+.step:hover{background:#ffffff05;}
+.step-chk{width:16px;height:16px;accent-color:#f5f5f6;cursor:pointer;flex-shrink:0;}
+.step-lbl{flex:1;font-size:13.5px;color:var(--t2);cursor:pointer;}
+.step.done .step-lbl{text-decoration:line-through;color:var(--t4);}
+.step-del{opacity:0;border:none;background:none;color:var(--t4);cursor:pointer;font-size:14px;font-family:'Geist Mono',monospace;padding:2px 6px;transition:opacity .15s,color .15s;}
+.step:hover .step-del{opacity:1;}
+.step-del:hover{color:var(--red);}
+.addstep{display:flex;gap:8px;margin-top:8px;}
+.addstep input{flex:1;background:var(--input);border:1px solid var(--line);border-radius:8px;color:var(--t1);padding:8px 12px;font-family:'Geist',sans-serif;font-size:13px;outline:none;transition:border-color .15s;}
+.addstep input:focus{border-color:#52525b;}
+.addstep input::placeholder{color:#3a3a40;}
+
+/* ── Project footer ── */
+.proj-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed var(--dash);padding-top:14px;}
+.proj-link{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--sky);text-decoration:none;border:1px solid #7dd3fc22;border-radius:7px;padding:4px 10px;transition:all .15s;}
+.proj-link:hover{border-color:#7dd3fc55;background:#7dd3fc0d;}
+.due-chip{font-family:'Geist Mono',monospace;font-size:11px;padding:4px 11px;border:1px solid;border-radius:999px;white-space:nowrap;}
+.due-ok{color:var(--t3);border-color:var(--line2);}
+.due-soon{color:var(--amber);border-color:#fbbf2433;}
+.due-over{color:var(--red);border-color:#f8717144;}
+.foot-spacer{margin-left:auto;display:flex;gap:6px;}
+
+/* ── Empty ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 26px;gap:16px;grid-column:1/-1;}
+.eico{width:54px;height:54px;border:1px dashed var(--line2);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-family:'Geist Mono',monospace;font-size:19px;}
+.etitle{font-size:21px;font-weight:600;color:var(--t1);}
+.esub{font-size:14.5px;color:var(--t3);text-align:center;max-width:520px;line-height:1.75;}
+
+/* ── Modal ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:#000000a8;backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--panel);border:1px solid var(--line2);border-radius:15px;padding:28px;width:560px;max-width:92vw;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px;animation:fadeUp .25s ease both;}
+.modal-title{font-size:17.5px;font-weight:600;color:var(--t1);}
+.fld{display:flex;flex-direction:column;gap:7px;}
+.flbl{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--t4);text-transform:uppercase;}
+.fin,.ftxt{background:var(--input);border:1px solid var(--line);border-radius:9px;color:var(--t1);padding:10px 14px;font-family:'Geist',sans-serif;font-size:14.5px;outline:none;width:100%;transition:border-color .15s;}
+.fin:focus,.ftxt:focus{border-color:#52525b;}
+.fin::placeholder,.ftxt::placeholder{color:#3a3a40;}
+.ftxt{min-height:90px;resize:vertical;line-height:1.6;}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.modal-err{font-size:13px;color:var(--red);display:none;}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--panel2);border:1px solid var(--line2);border-radius:11px;color:var(--t1);padding:13px 20px;font-size:13.5px;z-index:2000;display:none;box-shadow:0 8px 32px #000000aa;animation:fadeUp .25s ease both;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-glyph">◢</div>
+    <span class="brand-name">Project Tracker</span>
+    <span class="brand-sub">PORTFOLIO BUILD LOG</span>
+  </div>
+  <div class="top-right">
+    <div class="hchip" id="overallChip">0% complete</div>
+  </div>
+</div>
+
+<main class="frame">
+  <div class="panel">
+    <div class="eyebrow"><span class="bk">[</span> PROJECT PORTFOLIO — BUILD LOG &amp; SHIPPED WORK <span class="bk">]</span></div>
+    <div class="grid4" id="statRow"></div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openModal()">+ Add project</button>
+      <span class="tool-count" id="toolCount"></span>
+    </div>
+    <div id="projGrid"></div>
+  </div>
+</main>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="projModal">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Add project</div>
+    <input type="hidden" id="fId"/>
+    <div class="fld"><div class="flbl">Project title *</div><input class="fin" id="fTitle" placeholder="e.g. Terraform AWS Landing Zone"/></div>
+    <div class="fld"><div class="flbl">Tag / stack</div><input class="fin" id="fTag" placeholder="e.g. AWS · Terraform · IaC"/></div>
+    <div class="fld"><div class="flbl">Summary</div><textarea class="ftxt" id="fSummary" placeholder="What it proves and why it matters on the resume..."></textarea></div>
+    <div class="fgrid2">
+      <div class="fld"><div class="flbl">Repo / link</div><input class="fin" id="fRepo" placeholder="github.com/you/..."/></div>
+      <div class="fld"><div class="flbl">Target date</div><input class="fin" id="fTarget" type="date"/></div>
+    </div>
+    <div class="fld"><div class="flbl">Group</div>
+      <select class="fin" id="fGroup" style="cursor:pointer;">
+        <option value="build">Cleared DevOps Portfolio (active build)</option>
+        <option value="shipped">Shipped — Previous Projects</option>
+      </select></div>
+    <div class="fld" id="stepsFldWrap"><div class="flbl">Steps (one per line)</div><textarea class="ftxt" id="fSteps" placeholder="Set up remote state&#10;Write VPC module&#10;Publish repo + README"></textarea></div>
+    <div class="modal-err" id="fErr">Project title is required.</div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProject()">Save project</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ───────────────────────────────────────────────
+//  Project Tracker — self-contained, localStorage
+// ───────────────────────────────────────────────
+const KEY = "project_tracker_v1";
+let DB = null;
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function parseDate(s){ return s ? new Date(s+"T00:00:00") : null; }
+function fmtMonthDay(s){ const d=parseDate(s); return d ? d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : ""; }
+function daysUntil(s){ const d=parseDate(s); return d ? Math.ceil((d.getTime()-Date.now())/86400000) : null; }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+
+function load(){ try{ const r=localStorage.getItem(KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function save(){ DB.updatedAt=Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ console.error(e); } }
+
+let _toastTimer=null;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(_toastTimer); _toastTimer=setTimeout(()=>t.style.display="none",2400); }
+
+// ── Seed: the six cleared-DevOps portfolio projects ──
+function mkSteps(arr){ return arr.map(l=>({id:uid(), label:l, done:false})); }
+function seed(){
+  return {
+    version:1, createdAt:Date.now(), updatedAt:Date.now(),
+    projects:[
+      { id:uid(), group:"build", title:"Terraform AWS Landing Zone", tag:"AWS · Terraform · IaC", star:"BACKS SAA + TF",
+        summary:"Secure AWS foundation entirely as code — VPC, IAM, security groups, remote state. The baseline every cleared cloud posting expects.",
+        repo:"", target:"2026-09-01",
+        steps:mkSteps(["Configure AWS account + IAM admin / CLI","Set up remote state (S3 + DynamoDB lock)","Write VPC module (subnets, routes, NAT)","Define IAM roles + security groups as code","Run plan / apply, verify infrastructure","Publish repo with README + architecture diagram"]) },
+      { id:uid(), group:"build", title:"Containerized App + CI/CD Pipeline", tag:"Docker · GitHub Actions · ECR",
+        summary:"The DevOps core loop: code → lint/test → build image → scan → push → deploy. Security gates make it DevSecOps, not just DevOps.",
+        repo:"", target:"2026-11-01",
+        steps:mkSteps(["Build a small containerized service (API)","Write Dockerfile + local compose","GitHub Actions: lint + test stage","Build + push image to ECR","Add Trivy / Checkov security scan gates","Auto-deploy on merge to main"]) },
+      { id:uid(), group:"build", title:"Deploy to EKS with Helm", tag:"Kubernetes · EKS · Helm", star:"BACKS CKA",
+        summary:"Take the app onto Kubernetes with a real Helm chart, ingress, and autoscaling. Proves the K8s/EKS gap that \"familiarity\" doesn't.",
+        repo:"", target:"2027-01-01",
+        steps:mkSteps(["Provision EKS cluster via Terraform","Write Helm chart for the app","Configure ingress + TLS","Set up horizontal pod autoscaling","Use an Iron Bank hardened base image","Document the deploy runbook"]) },
+      { id:uid(), group:"build", title:"GitOps + Observability", tag:"ArgoCD · Prometheus · Grafana",
+        summary:"Pull-based deploys via ArgoCD plus Prometheus/Grafana dashboards and alerts. Signals you're current and that you can operate what you ship.",
+        repo:"", target:"2027-03-01",
+        steps:mkSteps(["Install ArgoCD (or Flux) on the cluster","Move deploys to pull-based GitOps","Deploy Prometheus + Grafana","Build app dashboards + alerts","Document the GitOps workflow"]) },
+      { id:uid(), group:"build", title:"STIG / CIS Hardening with Ansible", tag:"Ansible · DevSecOps · STIG",
+        summary:"Automate DISA STIG / CIS hardening of hosts and containers, with a compliance report. The cleared-specific edge almost nobody else builds.",
+        repo:"", target:"2027-04-01",
+        steps:mkSteps(["Pick baseline (DISA STIG / CIS)","Write Ansible roles for host hardening","Add container / image hardening","Generate a compliance report","Wire the scan into the pipeline"]) },
+      { id:uid(), group:"build", title:"RF Signal-Data Pipeline (Capstone)", tag:"RTL-SDR · Kinesis · Lambda", star:"SIGNATURE",
+        summary:"Ingest public RF (ADS-B aircraft / NOAA weather sats) into AWS, process, store, and dashboard it. Bridges SIGINT → cloud DevOps — a story no one else has.",
+        repo:"", target:"2027-06-01",
+        steps:mkSteps(["Acquire RTL-SDR + capture ADS-B / NOAA","Stream ingest (Kinesis / Kafka)","Process with Lambda","Store (S3 / Timestream)","Build Grafana map / dashboard","Write up the SIGINT → cloud story"]) }
+    ]
+  };
+}
+
+// ── Previous projects (already built / in use) ──
+// steps default to done:true; pass {label,done:false} for anything still open
+function shippedSteps(arr){ return arr.map(s=> typeof s==="string" ? {id:uid(),label:s,done:true} : {id:uid(),label:s.label,done:!!s.done}); }
+const PRIOR_PROJECTS = [
+  { id:"prior-hermes", title:"Hermes — ALAMO OS", tag:"Node · Local AI · Agents · MCP",
+    summary:"A Windows-native agentic operating system and always-on personal AI gateway that runs ALAMO — multi-model routing (Claude + local Ollama), shared personal memory, a chat layer, and tool/MCP access. Runs locally on port 4177.",
+    steps:["Build local gateway + server (port 4177)","Wire multi-model routing + MCP tools","Ship always-on personal gateway (Owned Layer)","Add chat tab + shared personal memory"] },
+  { id:"prior-telegram", title:"ALAMO Telegram Gateway", tag:"Python · Telegram Bot API · ALAMO",
+    summary:"A Telegram interface to ALAMO so it's reachable from your phone — a supervised, always-on gateway (Windows Scheduled Task) that reads profile config and relays messages to the agent layer.",
+    steps:["Build Telegram bot bridge to ALAMO","Wire profile-based config","Supervise via Scheduled Task"] },
+  { id:"prior-trader", title:"ALAMO Trader", tag:"Node · Trading · Momentum Engine",
+    summary:"A paper-trading desk with a $2,000 simulated account and a momentum engine — strictly paper-only by hard rule. Runs locally on port 4210.",
+    steps:["Build momentum trading engine","Wire $2,000 paper account","Ship desk dashboard (port 4210)"] },
+  { id:"prior-commerce", title:"ALAMO Commerce — Winning-Product Hunter", tag:"Node · Shopify · CJ Dropshipping · Agents",
+    summary:"A 13-agent crew that hunts winning e-commerce products end-to-end — Shopify and CJ Dropshipping authenticated, with automated research and listing. The current rebuild of ALAMO Commerce.",
+    steps:["Build 13-agent crew + verify","Authenticate Shopify + CJ Dropshipping","Wire product-research pipeline",{label:"TikTok Shop app approval (in review)",done:false}] },
+  { id:"prior-commerce-cc", title:"ALAMO Commerce Command Center (v1)", tag:"JavaScript · PixiJS · Dashboard",
+    summary:"The original PixiJS 'cockpit' dashboard for ALAMO Commerce — an animated command-center UI. Superseded by the current winning-product hunter rebuild.",
+    steps:["Build PixiJS command-center UI","Ship animated cockpit dashboard"] },
+  { id:"prior-eaos", title:"EAOS Budget App", tag:"HTML · JavaScript · Local Web App",
+    summary:"A self-contained personal budgeting app that runs locally in the browser (single index.html, no install) — tracks income, expenses, and budget categories.",
+    steps:["Build budgeting UI + logic","Wire local persistence","Ship self-contained app"] },
+  { id:"prior-clearedpath", title:"ClearedPath AI", tag:"Next.js · OpenAI (gpt-4o-mini) · React",
+    summary:"An AI-powered job-match and resume-tailoring tool that generates match reports and tailored resumes for cleared roles. Next.js MVP with real AI wired (gpt-4o-mini) and a mock fallback.",
+    steps:["Build Next.js MVP + report UI","Wire real AI (gpt-4o-mini) + mock fallback","Ship job-match / resume-tailor reports"] },
+  { id:"prior-tcc", title:"Transition Command Center", tag:"Electron · JavaScript · Anthropic API",
+    summary:"A desktop command center for your cleared-job-search campaign toward Sept 2027 separation — pipeline tracker, live market-pulse scans, contacts, readiness timeline, cert roadmap, and AI assist tools.",
+    steps:["Build Electron app + tabbed UI","Wire market-pulse scans + AI assist","Add readiness timeline + cert roadmap"] },
+  { id:"prior-path100", title:"Path to 100%", tag:"Electron · electron-vite · React · Tailwind",
+    summary:"A local-only VA disability rating tracker — models your current rating, documents conditions, and surfaces the levers to push toward 100%. v1.0.0 built and loaded with your real records (~90%).",
+    steps:["Build electron-vite + React + Tailwind app","Model VA rating math (floor / ceiling)","Ship v1.0.0 installer","Load real medical records"] },
+  { id:"prior-sharime", title:"Sharime", tag:"Node · ffmpeg · ALAMO recipes",
+    summary:"An automatic travel-video editor built for your wife — a zero-dependency Node + ffmpeg engine that turns clips into edited videos using ALAMO-generated recipes. Runs locally on port 4188.",
+    steps:["Build zero-dep Node + ffmpeg engine","Wire ALAMO recipe generation","Ship app + Desktop shortcut (port 4188)"] },
+  { id:"prior-storage", title:"Sanchez Family Storage (Pi NAS)", tag:"Raspberry Pi · Immich · Linux · Self-hosted",
+    summary:"A self-hosted family photo and video NAS on a Raspberry Pi 5 running Immich (live), with a branded dashboard, plus an always-on remote gateway to wake and remote into the main PC.",
+    steps:["Set up Pi 5 + Immich (live)","Build branded family dashboard","Add always-on remote gateway (WoL / remote)"] },
+  { id:"prior-voice-win", title:"ALAMO Voice Console (Windows)", tag:"Python · faster-whisper · ElevenLabs · STT/TTS",
+    summary:"The Windows voice layer for ALAMO — speech-to-text via faster-whisper (CPU) and ElevenLabs TTS, running as a background Windows service so you can talk to ALAMO.",
+    steps:["Build STT (faster-whisper) pipeline","Wire ElevenLabs TTS voice","Run as a Windows service"] },
+  { id:"prior-voice-pi", title:"Pi Voice Console", tag:"Raspberry Pi · GPIO · Whisper · ElevenLabs",
+    summary:"A push-to-talk hardware voice console on the Raspberry Pi — GPIO button (pin 17), TONOR mic, local Whisper (tiny.en), and ElevenLabs TTS, running as a systemd service.",
+    steps:["Wire PTT button (GPIO 17) + mic","Build Whisper tiny.en + ElevenLabs pipeline","Run as a systemd service"] },
+  { id:"prior-calendar", title:"Family Calendar Bot", tag:"Python · Raspberry Pi · Calendar",
+    summary:"A family calendar assistant running on the Raspberry Pi that manages and surfaces the household schedule.",
+    steps:["Build calendar bot","Deploy on the Pi","Port script for reliable runs"] },
+  { id:"prior-photo-curator", title:"ALAMO Photo Curator", tag:"Node · Immich API · Automation",
+    summary:"A main-PC tool to organize the family Immich library — auto event albums, deduplication, junk flagging, and captions via the Immich API. Review-album safe; never deletes.",
+    steps:[{label:"Scaffold project + Immich API key",done:true},{label:"Build curation engine (albums / dedup / captions)",done:false},{label:"Wire review-album safety",done:false},{label:"Run on the family library",done:false}] }
+];
+function priorProj(p){ return { id:p.id, group:"shipped", title:p.title, tag:p.tag, summary:p.summary, repo:"", target:null, steps:shippedSteps(p.steps), createdAt:Date.now(), updatedAt:Date.now() }; }
+function migratePrior(){
+  if(DB.seededPrior) return false;
+  const have=new Set((DB.projects||[]).map(p=>p.id));
+  PRIOR_PROJECTS.forEach(p=>{ if(!have.has(p.id)) DB.projects.push(priorProj(p)); });
+  DB.seededPrior=true;
+  return true;
+}
+
+// ── Status / progress helpers ──
+function projProgress(p){
+  const total=p.steps.length, done=p.steps.filter(s=>s.done).length;
+  return { total, done, pct: total ? Math.round(done/total*100) : 0 };
+}
+function projStatus(p){
+  const { total, done }=projProgress(p);
+  if(total===0) return { cls:"st-todo", lbl:"NO STEPS" };
+  if(done===0) return { cls:"st-todo", lbl:"NOT STARTED" };
+  if(done===total) return { cls:"st-done", lbl:"COMPLETE" };
+  return { cls:"st-prog", lbl:"IN PROGRESS" };
+}
+function isComplete(p){ const pr=projProgress(p); return pr.total>0 && pr.done===pr.total; }
+
+// ── Render ──
+function render(){
+  const projects=DB.projects||[];
+
+  // overall
+  let allTotal=0, allDone=0;
+  projects.forEach(p=>{ const pr=projProgress(p); allTotal+=pr.total; allDone+=pr.done; });
+  const overallPct = allTotal ? Math.round(allDone/allTotal*100) : 0;
+  const complete = projects.filter(p=>{ const pr=projProgress(p); return pr.total>0 && pr.done===pr.total; }).length;
+  const inprog = projects.filter(p=>{ const pr=projProgress(p); return pr.done>0 && pr.done<pr.total; }).length;
+  document.getElementById("overallChip").textContent = overallPct+"% complete";
+  document.getElementById("toolCount").textContent = projects.length+" project"+(projects.length===1?"":"s")+" · "+allDone+"/"+allTotal+" steps done";
+
+  document.getElementById("statRow").innerHTML = `
+    <div class="card"><div class="card-lbl">Total projects</div><div class="stat-val">${projects.length}</div><div class="stat-sub">in the portfolio</div></div>
+    <div class="card"><div class="card-lbl">In progress</div><div class="stat-val" style="color:var(--amber);">${inprog}</div><div class="stat-sub">actively building</div></div>
+    <div class="card"><div class="card-lbl">Complete</div><div class="stat-val" style="color:var(--emerald);">${complete}</div><div class="stat-sub">resume-ready</div></div>
+    <div class="card"><div class="card-lbl">Overall progress</div><div class="stat-val">${overallPct}<span style="font-size:16px;color:var(--t3);">%</span></div>
+      <div class="pbar" style="margin-top:12px;"><div class="pfill${overallPct===100?" done":""}" style="width:${overallPct}%;"></div></div></div>`;
+
+  const grid=document.getElementById("projGrid");
+  if(!projects.length){
+    grid.innerHTML=`<div class="empty"><div class="eico">+</div><div class="etitle">No projects yet</div>
+      <div class="esub">Add the builds you're using to beef up your resume, break each into steps, and check them off as you go.</div>
+      <button class="btn btn-primary" onclick="openModal()">+ Add first project</button></div>`;
+    return;
+  }
+
+  const SECTIONS=[
+    { key:"build",   title:"Cleared DevOps Portfolio", sub:"the resume-builders — target Jun 2027" },
+    { key:"shipped", title:"Shipped — Previous Projects", sub:"already built & in use" }
+  ];
+  grid.innerHTML = SECTIONS.map(sec=>{
+    const list = projects.filter(p=>(p.group||"build")===sec.key);
+    if(!list.length) return "";
+    const done = list.filter(isComplete).length;
+    return `<div class="sec">
+      <div class="sec-head"><span class="sec-title">${sec.title}</span><span class="sec-sub">${sec.sub}</span><span class="sec-count">${list.length} project${list.length===1?"":"s"} · ${done} complete</span></div>
+      <div class="pgrid">${list.map(projCard).join("")}</div>
+    </div>`;
+  }).join("");
+}
+
+function projCard(p){
+  const pr=projProgress(p), st=projStatus(p);
+  const steps = p.steps.map(s=>`
+    <div class="step${s.done?" done":""}">
+      <input type="checkbox" class="step-chk" ${s.done?"checked":""} onchange="toggleStep('${p.id}','${s.id}')"/>
+      <span class="step-lbl" onclick="toggleStep('${p.id}','${s.id}')">${esc(s.label)}</span>
+      <button class="step-del" onclick="delStep('${p.id}','${s.id}')" title="Remove step">×</button>
+    </div>`).join("");
+
+  let dueChip="";
+  if(p.target){
+    const du=daysUntil(p.target);
+    const done = pr.total>0 && pr.done===pr.total;
+    const cls = done ? "due-ok" : du<0 ? "due-over" : du<=45 ? "due-soon" : "due-ok";
+    const tm = done ? "DONE" : du<0 ? `OVER +${-du}d` : `T-${du}d`;
+    dueChip=`<span class="due-chip ${cls}">${fmtMonthDay(p.target)} · ${tm}</span>`;
+  }
+  const link = p.repo ? `<a class="proj-link" href="${esc(/^https?:/.test(p.repo)?p.repo:"https://"+p.repo)}" target="_blank" rel="noopener">REPO ↗</a>` : "";
+  const star = p.star ? `<span class="star">${esc(p.star)}</span>` : "";
+
+  return `<div class="proj">
+    <div class="proj-head">
+      <div class="proj-titlewrap">
+        <div class="proj-title">${esc(p.title)}</div>
+        <div class="proj-tag">${star}${esc(p.tag||"")}</div>
+      </div>
+      <span class="status-pill ${st.cls}">${st.lbl}</span>
+    </div>
+    ${p.summary?`<div class="proj-summary">${esc(p.summary)}</div>`:""}
+    <div class="prog-row">
+      <div class="pbar"><div class="pfill${pr.pct===100?" done":""}" style="width:${pr.pct}%;"></div></div>
+      <span class="pcount">${pr.done}/${pr.total} · ${pr.pct}%</span>
+    </div>
+    <div class="steps">
+      ${steps || `<div class="mono" style="font-size:12px;color:var(--t4);padding:4px 6px;">No steps yet — add one below.</div>`}
+      <div class="addstep">
+        <input id="as-${p.id}" placeholder="Add a step…" onkeydown="if(event.key==='Enter')addStep('${p.id}')"/>
+        <button class="btn-sm" onclick="addStep('${p.id}')">Add</button>
+      </div>
+    </div>
+    <div class="proj-foot">
+      ${link}${dueChip}
+      <div class="foot-spacer">
+        <button class="btn-sm" onclick="openModal('${p.id}')">EDIT</button>
+        <button class="btn-sm danger" onclick="delProject('${p.id}')">DEL</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Step CRUD ──
+function toggleStep(pid,sid){
+  const p=DB.projects.find(x=>x.id===pid); if(!p) return;
+  const s=p.steps.find(x=>x.id===sid); if(!s) return;
+  s.done=!s.done; p.updatedAt=Date.now(); save(); render();
+}
+function addStep(pid){
+  const inp=document.getElementById("as-"+pid); if(!inp) return;
+  const label=inp.value.trim(); if(!label) return;
+  const p=DB.projects.find(x=>x.id===pid); if(!p) return;
+  p.steps.push({id:uid(), label, done:false}); p.updatedAt=Date.now(); save(); render();
+  setTimeout(()=>{ const n=document.getElementById("as-"+pid); if(n) n.focus(); },30);
+}
+function delStep(pid,sid){
+  const p=DB.projects.find(x=>x.id===pid); if(!p) return;
+  p.steps=p.steps.filter(x=>x.id!==sid); p.updatedAt=Date.now(); save(); render();
+}
+
+// ── Project CRUD ──
+function openModal(id){
+  const p = id ? DB.projects.find(x=>x.id===id) : null;
+  document.getElementById("modalTitle").textContent = p ? "Edit project" : "Add project";
+  document.getElementById("fId").value = p ? p.id : "";
+  document.getElementById("fTitle").value = p ? p.title : "";
+  document.getElementById("fTag").value = p ? (p.tag||"") : "";
+  document.getElementById("fSummary").value = p ? (p.summary||"") : "";
+  document.getElementById("fRepo").value = p ? (p.repo||"") : "";
+  document.getElementById("fTarget").value = p ? (p.target||"") : "";
+  document.getElementById("fGroup").value = p ? (p.group||"build") : "build";
+  // steps textarea only when creating (steps are managed inline once a project exists)
+  document.getElementById("stepsFldWrap").style.display = p ? "none" : "flex";
+  document.getElementById("fSteps").value = "";
+  document.getElementById("fErr").style.display="none";
+  document.getElementById("projModal").classList.add("show");
+  setTimeout(()=>document.getElementById("fTitle").focus(),100);
+}
+function closeModal(){ document.getElementById("projModal").classList.remove("show"); }
+
+function saveProject(){
+  const id=document.getElementById("fId").value;
+  const title=document.getElementById("fTitle").value.trim();
+  if(!title){ document.getElementById("fErr").style.display="block"; return; }
+  const meta={
+    title,
+    tag:document.getElementById("fTag").value.trim(),
+    summary:document.getElementById("fSummary").value.trim(),
+    repo:document.getElementById("fRepo").value.trim(),
+    target:document.getElementById("fTarget").value||null,
+    group:document.getElementById("fGroup").value
+  };
+  if(id){
+    Object.assign(DB.projects.find(x=>x.id===id), meta, {updatedAt:Date.now()});
+    toast("Project updated");
+  } else {
+    const steps=document.getElementById("fSteps").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>({id:uid(),label:l,done:false}));
+    DB.projects.push({ id:uid(), ...meta, steps, createdAt:Date.now(), updatedAt:Date.now() });
+    toast("Project added");
+  }
+  save(); closeModal(); render();
+}
+function delProject(id){
+  const p=DB.projects.find(x=>x.id===id); if(!p) return;
+  if(!confirm("Delete project: "+p.title+"?")) return;
+  DB.projects=DB.projects.filter(x=>x.id!==id); save(); render(); toast("Project deleted");
+}
+
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+
+// ── Init ──
+DB = load() || seed();
+const _fresh = !localStorage.getItem(KEY);
+const _migrated = migratePrior(); // add previous projects once, into new or existing data
+if(_fresh || _migrated) save();
+render();
+</script>
+</body>
+</html>
