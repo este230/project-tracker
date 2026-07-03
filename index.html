@@ -237,9 +237,9 @@ function seed(){
         repo:"", target:"2027-04-01",
         steps:mkSteps(["Pick baseline (DISA STIG / CIS)","Write Ansible roles for host hardening","Add container / image hardening","Generate a compliance report","Wire the scan into the pipeline"]) },
       { id:uid(), group:"build", title:"RF Signal-Data Pipeline (Capstone)", tag:"RTL-SDR · Kinesis · Lambda", star:"SIGNATURE",
-        summary:"Ingest public RF (ADS-B aircraft / NOAA weather sats) into AWS, process, store, and dashboard it. Bridges SIGINT → cloud DevOps — a story no one else has.",
+        summary:"Ingest public RF (ADS-B aircraft / NOAA weather sats) into AWS, process, store, and dashboard it. Bridges RF/signals work → cloud DevOps — a story no one else has.",
         repo:"", target:"2027-06-01",
-        steps:mkSteps(["Acquire RTL-SDR + capture ADS-B / NOAA","Stream ingest (Kinesis / Kafka)","Process with Lambda","Store (S3 / Timestream)","Build Grafana map / dashboard","Write up the SIGINT → cloud story"]) }
+        steps:mkSteps(["Acquire RTL-SDR + capture ADS-B / NOAA","Stream ingest (Kinesis / Kafka)","Process with Lambda","Store (S3 / Timestream)","Build Grafana map / dashboard","Write up the RF → cloud story"]) }
     ]
   };
 }
